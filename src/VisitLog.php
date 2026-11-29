@@ -14,6 +14,7 @@ class VisitLog
     protected $ipApiUrl = 'http://ip-api.com';
     protected $tokenString = '&output=json&legacy=1';
     protected $ip2locationIOUrl = 'https://api.ip2location.io';
+    protected $internetDataUrl = 'https://api.internetdata.io';
 
     /**
      * VisitLog constructor.
@@ -173,6 +174,51 @@ class VisitLog
 
                 $data = array_merge($data, $parsedData);
             }
+        } elseif (config('visitlog.internetdata')) {
+            // info from https://internetdata.io
+            if (config('visitlog.cache')) {
+                $internetDataCacheKey = $cacheKey . '_internetdata';
+                $internetData = unserialize((string) Cache::get($internetDataCacheKey));
+
+                if (!$internetData) {
+                    $internetData = $this->getInternetData($ip);
+
+                    if ($internetData) {
+                        Cache::forever($internetDataCacheKey, serialize($internetData));
+                    }
+                }
+            } else {
+                $internetData = $this->getInternetData($ip);
+            }
+
+            if ($internetData && isset($internetData['location'])) {
+                $location = $internetData['location'];
+
+                // answered without a key
+                $parsedData = [
+                    'country_code' => data_get($location, 'country'),
+                    'country_name' => data_get($location, 'country_name'),
+                    'region_name' => null,
+                    'city' => null,
+                    'zip_code' => null,
+                    'time_zone' => data_get($location, 'timezone'),
+                    'latitude' => null,
+                    'longitude' => null,
+                ];
+
+                // only answered with a key
+                if (config('visitlog.internetdata_key')) {
+                    $parsedData = array_merge($parsedData, [
+                        'region_name' => data_get($location, 'region'),
+                        'city' => data_get($location, 'city'),
+                        'zip_code' => data_get($location, 'postal_code'),
+                        'latitude' => data_get($location, 'latitude'),
+                        'longitude' => data_get($location, 'longitude'),
+                    ]);
+                }
+
+                $data = array_merge($data, $parsedData);
+            }
         } else {
             // info from http://freegeoip.net
             if (config('visitlog.iptolocation')) {
@@ -205,6 +251,25 @@ class VisitLog
         }
                 
         return $data;
+    }
+
+    /**
+     * Gets answer of https://internetdata.io for given IP, sending the key if one is set.
+     *
+     * @param string $ip
+     * @return array|null
+     */
+    protected function getInternetData($ip)
+    {
+        $header = '';
+
+        if (config('visitlog.internetdata_key')) {
+            $header = 'Authorization: Bearer ' . config('visitlog.internetdata_key');
+        }
+
+        $context = stream_context_create(['http' => ['timeout' => 5, 'header' => $header]]);
+
+        return @json_decode(@file_get_contents($this->internetDataUrl . '/' . $ip, false, $context), true);
     }
 
     /**
