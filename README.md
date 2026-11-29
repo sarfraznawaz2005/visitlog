@@ -59,6 +59,8 @@ Run `php artisan migrate` to create `visitlogs` table in your database.
 
  - `route` : Route where visit log will be available.
  - `iptolocation` : By default, only IP, Browser and OS info is logged. However if you set this option to `true`, it will also log Location info through  https://ipstack.com/ service. Note: You will need to create account there and get your access key and specify that in visitlog config file.
+ - `internetdata` : If set to `true` (and `ip_api` to `false`), Location info is logged through https://internetdata.io/ instead. It needs no key for country and time zone ([terms](https://internetdata.io/terms#no-key), [privacy](https://internetdata.io/privacy)).
+ - `internetdata_key` : Optional. If set, it is sent to https://internetdata.io/ as `Authorization: Bearer` and region, city, zip and coordinates are logged too.
  - `cache` : If `iptolocation` is set to `true`, this option can be used to cache the results instead of requesting Location info each time from https://ipstack.com/. 
  - `unique` : If `true`, it will only log unique visits based on IP address. If `false`, it will log each visit even from same IP.
  - `log_user` : If `true`, it will also log authenticated user info.

@@ -35,6 +35,12 @@ return array(
     'ip2locationio' => false,
     'ip2locationio_key' => 'PASTE_YOUR_IP2LOCATION_IO_API_KEY', // get your API key from https://www.ip2location.io
 
+    // InternetData - https://internetdata.io. Set "ip_api" to false to use it. It needs no key for country and
+    // time zone (https://internetdata.io/terms#no-key, https://internetdata.io/privacy). The key is optional,
+    // it adds region, city, zip and coordinates.
+    'internetdata' => false,
+    'internetdata_key' => '', // get your API key from https://internetdata.io
+
     'iptolocation' => false,
     'token' => 'PASTE_YOUR_TOKEN', // get your token here: https://ipstack.com/
 
