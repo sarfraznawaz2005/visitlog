@@ -37,7 +37,7 @@ return array(
 
     // InternetData - https://internetdata.io. Set "ip_api" to false to use it. It needs no key for country and
     // time zone (https://internetdata.io/terms#no-key, https://internetdata.io/privacy). The key is optional,
-    // it adds region, city, zip and coordinates.
+    // a paid plan's key adds region, city, zip and coordinates.
     'internetdata' => false,
     'internetdata_key' => '', // get your API key from https://internetdata.io
 
